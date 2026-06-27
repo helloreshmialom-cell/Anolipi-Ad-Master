@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anolipi Ad Master</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background-color: #0d0818;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(200,80,180,0.055) 60px, rgba(200,80,180,0.055) 61px),
+    repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(200,80,180,0.055) 60px, rgba(200,80,180,0.055) 61px);
+  font-family: 'Segoe UI', sans-serif;
+  color: #e0d0f0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 36px 16px 70px;
+}
+.glow { position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.14; pointer-events: none; z-index: 0; }
+.g1 { width: 430px; height: 430px; background: #d030ff; top: -130px; left: -130px; }
+.g2 { width: 380px; height: 380px; background: #ff2090; bottom: -100px; right: -100px; }
+.g3 { width: 260px; height: 260px; background: #8020ef; top: 44%; left: 47%; }
+.wrap { position: relative; z-index: 1; width: 100%; max-width: 800px; }
+.logo { text-align: center; margin-bottom: 30px; }
+.logo h1 {
+  font-size: 1.85rem; font-weight: 700;
+  background: linear-gradient(90deg, #ff70d0, #bf50ff, #ff50b0);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.logo p { color: #7050a0; font-size: 0.85rem; margin-top: 5px; }
+.card {
+  background: rgba(26,7,46,0.78);
+  border: 1px solid rgba(180,70,220,0.2);
+  border-radius: 18px; padding: 24px 26px; margin-bottom: 16px;
+  backdrop-filter: blur(12px); box-shadow: 0 0 40px rgba(170,50,210,0.07);
+}
+.sec-title { font-size: 0.68rem; font-weight: 600; letter-spacing: 1.8px; color: #a050e0; margin-bottom: 13px; text-transform: uppercase; }
+.api-row { display: flex; align-items: center; gap: 9px; cursor: pointer; color: #b060f0; font-size: 0.83rem; margin-bottom: 13px; user-select: none; }
+.api-row:hover { color: #d080ff; }
+#apiBox { display: none; }
+label { display: block; font-size: 0.75rem; color: #9060b0; margin-bottom: 6px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; }
+input[type="text"], input[type="password"], select {
+  width: 100%; background: rgba(10,2,22,0.88);
+  border: 1px solid rgba(160,65,200,0.26); border-radius: 10px;
+  padding: 11px 14px; color: #ecdcfc; font-size: 0.92rem;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit; margin-bottom: 14px;
+}
+input:focus, select:focus { border-color: rgba(195,65,250,0.6); box-shadow: 0 0 0 3px rgba(195,65,250,0.09); }
+select option { background: #160430; }
+optgroup { background: #160430; color: #c080ff; font-style: normal; font-weight: 700; }
+.row2 { display: flex; gap: 13px; }
+.row2 > div { flex: 1; }
+
+/* Search Select */
+.ss-wrap { position: relative; margin-bottom: 14px; }
+.ss-display {
+  width: 100%; background: rgba(10,2,22,0.88);
+  border: 1px solid rgba(160,65,200,0.26); border-radius: 10px;
+  padding: 11px 14px; color: #ecdcfc; font-size: 0.92rem;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  transition: border-color 0.2s;
+}
+.ss-display:hover { border-color: rgba(195,65,250,0.5); }
+.ss-display.open { border-color: rgba(195,65,250,0.6); box-shadow: 0 0 0 3px rgba(195,65,250,0.09); border-radius: 10px 10px 0 0; }
+.ss-arrow { font-size: 0.7rem; color: #9060b0; transition: transform 0.2s; }
+.ss-display.open .ss-arrow { transform: rotate(180deg); }
+.ss-dropdown {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
+  background: rgba(18,4,35,0.98);
+  border: 1px solid rgba(160,65,200,0.35); border-top: none;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  display: none;
+}
+.ss-dropdown.open { display: block; }
+.ss-search-input {
+  width: 100%; background: rgba(10,2,22,0.9);
+  border: none; border-bottom: 1px solid rgba(160,65,200,0.2);
+  padding: 9px 14px; color: #ecdcfc; font-size: 0.88rem;
+  outline: none; font-family: inherit; margin-bottom: 0;
+}
+.ss-search-input::placeholder { color: #6040a0; }
+.ss-list { max-height: 220px; overflow-y: auto; }
+.ss-list::-webkit-scrollbar { width: 4px; }
+.ss-list::-webkit-scrollbar-track { background: transparent; }
+.ss-list::-webkit-scrollbar-thumb { background: rgba(160,65,200,0.3); border-radius: 2px; }
+.ss-group-label {
+  padding: 7px 14px 4px;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 1.2px;
+  color: #8040c0; text-transform: uppercase;
+  background: rgba(100,30,160,0.15);
+}
+.ss-option {
+  padding: 9px 14px; font-size: 0.9rem; color: #dcc8f8;
+  cursor: pointer; transition: background 0.13s;
+}
+.ss-option:hover { background: rgba(160,65,200,0.2); color: #fff; }
+.ss-option.selected { background: rgba(160,65,200,0.25); color: #e0b0ff; }
+.ss-option.hidden { display: none; }
+
+.btn-gen {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #be25ff, #ff25a0);
+  border: none; border-radius: 12px; color: #fff;
+  font-size: 1rem; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s; letter-spacing: 0.3px; margin-top: 2px;
+}
+.btn-gen:hover { opacity: 0.86; }
+.btn-gen:active { transform: scale(0.98); }
+.btn-gen:disabled { opacity: 0.4; cursor: not-allowed; }
+.loading { text-align: center; color: #b050ef; padding: 26px; display: none; }
+.dots span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b050ef; margin: 0 3px; animation: bop 1.2s infinite; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bop { 0%,80%,100%{transform:translateY(0);opacity:.35} 40%{transform:translateY(-8px);opacity:1} }
+.err { background: rgba(255,35,65,0.1); border: 1px solid rgba(255,35,65,0.26); border-radius: 10px; padding: 11px 14px; color: #ff7080; font-size: 0.86rem; margin-top: 11px; display: none; }
+#resultArea { display: none; }
+.res-section { margin-bottom: 14px; }
+.res-box { background: rgba(26,7,46,0.78); border: 1px solid rgba(175,68,215,0.2); border-radius: 14px; backdrop-filter: blur(12px); overflow: hidden; }
+.res-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px 10px; border-bottom: 1px solid rgba(175,68,215,0.15); }
+.res-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.7px; color: #b858f0; text-transform: uppercase; }
+.copy-btn { padding: 4px 13px; background: rgba(165,50,210,0.16); border: 1px solid rgba(165,50,210,0.35); border-radius: 7px; color: #b868f8; font-size: 0.75rem; cursor: pointer; transition: background 0.16s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+.copy-btn:hover { background: rgba(165,50,210,0.3); }
+.copy-btn.copied { color: #70e0a0; border-color: rgba(70,200,120,0.4); background: rgba(70,200,120,0.1); }
+.res-text { padding: 14px 16px; color: #ecdcfc; font-size: 0.93rem; line-height: 1.78; cursor: pointer; user-select: text; transition: background 0.15s; min-height: 48px; }
+.res-text:hover { background: rgba(175,68,215,0.07); }
+.adcopy-box { background: rgba(26,7,46,0.78); border: 1px solid rgba(175,68,215,0.2); border-radius: 14px; backdrop-filter: blur(12px); overflow: hidden; }
+.adcopy-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px 10px; border-bottom: 1px solid rgba(175,68,215,0.15); }
+.adcopy-header-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.7px; color: #b858f0; text-transform: uppercase; }
+.copy-all-btn { padding: 5px 14px; background: linear-gradient(135deg, rgba(190,37,255,0.22), rgba(255,37,160,0.18)); border: 1px solid rgba(190,60,230,0.38); border-radius: 8px; color: #d080ff; font-size: 0.76rem; cursor: pointer; font-family: inherit; font-weight: 600; }
+.copy-all-btn:hover { opacity: 0.8; }
+.copy-all-btn.copied { color: #70e0a0; border-color: rgba(70,200,120,0.4); background: rgba(70,200,120,0.08); }
+.adcopy-sub { border-bottom: 1px solid rgba(175,68,215,0.12); }
+.adcopy-sub:last-child { border-bottom: none; }
+.adcopy-sub-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px 8px; background: rgba(175,68,215,0.05); }
+.adcopy-sub-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 1.4px; color: #9848d0; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="glow g3"></div>
+<div class="wrap">
+  <div class="logo">
+    <h1>⚡ Anolipi Ad Master</h1>
+    <p>RSOC & Google Policy Compliant · Search Arbitrage Ad Copy</p>
+  </div>
+  <div class="card">
+    <div class="api-row" onclick="toggleApi()">🔑 <span id="apiToggleText">Set Groq API Key</span></div>
+    <div id="apiBox">
+      <label>Groq API Key</label>
+      <input type="password" id="apiKey" placeholder="gsk_xxxxxxxxxxxxxxxx" />
+    </div>
+    <div class="sec-title">Ad Details</div>
+    <label>Keyword / Title</label>
+    <input type="text" id="keyword" placeholder="e.g. Construction jobs in Luxembourg 2026" />
+    <div class="row2">
+      <div>
+        <label>Content Type</label>
+        <select id="contentType">
+          <option value="image">Image Ad</option>
+          <option value="video">Video Ad</option>
+        </select>
+      </div>
+      <div>
+        <label>Niche</label>
+        <select id="niche">
+          <option value="general">General</option>
+          <option value="health">Health / Medical</option>
+          <option value="finance">Finance / Loan</option>
+          <option value="auto">Automotive</option>
+          <option value="insurance">Insurance</option>
+          <option value="legal">Legal</option>
+          <option value="jobs">Jobs / Career</option>
+          <option value="education">Education / Scholarship</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>Target Country</label>
+        <div class="ss-wrap" id="countryWrap">
+          <div class="ss-display" id="countryDisplay" onclick="toggleSS('country')">
+            <span id="countryLabel">🇺🇸 USA</span>
+            <span class="ss-arrow">▾</span>
+          </div>
+          <div class="ss-dropdown" id="countryDropdown">
+            <input class="ss-search-input" type="text" placeholder="🔍 Search country..." oninput="filterSS('country', this.value)" onclick="event.stopPropagation()"/>
+            <div class="ss-list" id="countryList"></div>
+          </div>
+        </div>
+        <input type="hidden" id="country" value="USA"/>
+      </div>
+      <div>
+        <label>Language</label>
+        <div class="ss-wrap" id="langWrap">
+          <div class="ss-display" id="langDisplay" onclick="toggleSS('lang')">
+            <span id="langLabel">🇬🇧 English</span>
+            <span class="ss-arrow">▾</span>
+          </div>
+          <div class="ss-dropdown" id="langDropdown">
+            <input class="ss-search-input" type="text" placeholder="🔍 Search language..." oninput="filterSS('lang', this.value)" onclick="event.stopPropagation()"/>
+            <div class="ss-list" id="langList"></div>
+          </div>
+        </div>
+        <input type="hidden" id="lang" value="English"/>
+      </div>
+    </div>
+    <button class="btn-gen" onclick="generate()" id="genBtn">⚡ Generate Ad Copy</button>
+    <div class="err" id="errMsg"></div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <p style="margin-top:11px;color:#7050a0;font-size:0.86rem;">Generating policy-compliant copy...</p>
+  </div>
+
+  <div id="resultArea">
+    <div class="res-section">
+      <div class="res-box">
+        <div class="res-header">
+          <div class="res-label">🖼 Image Main Text (English)</div>
+          <button class="copy-btn" id="cpImg" onclick="cpField('imgText','cpImg')">Copy</button>
+        </div>
+        <div class="res-text" id="imgText" onclick="selectAndCopy('imgText','cpImg')"></div>
+      </div>
+    </div>
+    <div class="res-section">
+      <div class="res-box">
+        <div class="res-header">
+          <div class="res-label">📛 Name</div>
+          <button class="copy-btn" id="cpName" onclick="cpField('campName','cpName')">Copy</button>
+        </div>
+        <div class="res-text" id="campName" onclick="selectAndCopy('campName','cpName')"></div>
+      </div>
+    </div>
+    <div class="res-section">
+      <div class="adcopy-box">
+        <div class="adcopy-header">
+          <div class="adcopy-header-title">📝 Ad Copy</div>
+          <button class="copy-all-btn" id="cpAll" onclick="copyAllAdCopy()">📋 Copy All 3</button>
+        </div>
+        <div class="adcopy-sub">
+          <div class="adcopy-sub-header">
+            <div class="adcopy-sub-label">Primary Text 1</div>
+            <button class="copy-btn" id="cpPt1" onclick="cpField('pt1','cpPt1')">Copy</button>
+          </div>
+          <div class="res-text" id="pt1" onclick="selectAndCopy('pt1','cpPt1')"></div>
+        </div>
+        <div class="adcopy-sub">
+          <div class="adcopy-sub-header">
+            <div class="adcopy-sub-label">Primary Text 2</div>
+            <button class="copy-btn" id="cpPt2" onclick="cpField('pt2','cpPt2')">Copy</button>
+          </div>
+          <div class="res-text" id="pt2" onclick="selectAndCopy('pt2','cpPt2')"></div>
+        </div>
+        <div class="adcopy-sub">
+          <div class="adcopy-sub-header">
+            <div class="adcopy-sub-label">Headline</div>
+            <button class="copy-btn" id="cpHl" onclick="cpField('hl1','cpHl')">Copy</button>
+          </div>
+          <div class="res-text" id="hl1" onclick="selectAndCopy('hl1','cpHl')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Data
+const COUNTRIES = [
+  { group:'⭐ Tier 1', items:[
+    {v:'USA',l:'🇺🇸 USA'},{v:'UK',l:'🇬🇧 UK'},{v:'Canada',l:'🇨🇦 Canada'},
+    {v:'Australia',l:'🇦🇺 Australia'},{v:'New Zealand',l:'🇳🇿 New Zealand'},
+    {v:'Ireland',l:'🇮🇪 Ireland'},{v:'Germany',l:'🇩🇪 Germany'},
+    {v:'France',l:'🇫🇷 France'},{v:'Netherlands',l:'🇳🇱 Netherlands'},
+    {v:'Sweden',l:'🇸🇪 Sweden'},{v:'Norway',l:'🇳🇴 Norway'},
+    {v:'Denmark',l:'🇩🇰 Denmark'},{v:'Switzerland',l:'🇨🇭 Switzerland'},
+    {v:'Austria',l:'🇦🇹 Austria'},{v:'Belgium',l:'🇧🇪 Belgium'},
+    {v:'Finland',l:'🇫🇮 Finland'},{v:'Singapore',l:'🇸🇬 Singapore'},
+    {v:'Japan',l:'🇯🇵 Japan'}
+  ]},
+  { group:'🌐 Tier 2 — Europe', items:[
+    {v:'Spain',l:'🇪🇸 Spain'},{v:'Italy',l:'🇮🇹 Italy'},
+    {v:'Portugal',l:'🇵🇹 Portugal'},{v:'Poland',l:'🇵🇱 Poland'},
+    {v:'Czech Republic',l:'🇨🇿 Czech Republic'},{v:'Hungary',l:'🇭🇺 Hungary'},
+    {v:'Romania',l:'🇷🇴 Romania'},{v:'Greece',l:'🇬🇷 Greece'},
+    {v:'Croatia',l:'🇭🇷 Croatia'},{v:'Slovakia',l:'🇸🇰 Slovakia'},
+    {v:'Bulgaria',l:'🇧🇬 Bulgaria'},{v:'Serbia',l:'🇷🇸 Serbia'},
+    {v:'Ukraine',l:'🇺🇦 Ukraine'},{v:'Turkey',l:'🇹🇷 Turkey'},
+    {v:'Luxembourg',l:'🇱🇺 Luxembourg'},{v:'Malta',l:'🇲🇹 Malta'}
+  ]},
+  { group:'🌐 Tier 2 — Middle East', items:[
+    {v:'UAE',l:'🇦🇪 UAE'},{v:'Saudi Arabia',l:'🇸🇦 Saudi Arabia'},
+    {v:'Qatar',l:'🇶🇦 Qatar'},{v:'Kuwait',l:'🇰🇼 Kuwait'},
+    {v:'Bahrain',l:'🇧🇭 Bahrain'},{v:'Oman',l:'🇴🇲 Oman'}
+  ]},
+  { group:'🌐 Tier 2 — Asia & Others', items:[
+    {v:'India',l:'🇮🇳 India'},{v:'Philippines',l:'🇵🇭 Philippines'},
+    {v:'Malaysia',l:'🇲🇾 Malaysia'},{v:'South Korea',l:'🇰🇷 South Korea'},
+    {v:'South Africa',l:'🇿🇦 South Africa'},{v:'Brazil',l:'🇧🇷 Brazil'},
+    {v:'Mexico',l:'🇲🇽 Mexico'}
+  ]}
+];
+
+const LANGUAGES = [
+  { group:'⭐ Tier 1', items:[
+    {v:'English',l:'🇬🇧 English'},{v:'German',l:'🇩🇪 German'},
+    {v:'French',l:'🇫🇷 French'},{v:'Dutch',l:'🇳🇱 Dutch'},
+    {v:'Swedish',l:'🇸🇪 Swedish'},{v:'Norwegian',l:'🇳🇴 Norwegian'},
+    {v:'Danish',l:'🇩🇰 Danish'},{v:'Finnish',l:'🇫🇮 Finnish'},
+    {v:'Japanese',l:'🇯🇵 Japanese'}
+  ]},
+  { group:'🌐 Tier 2 — Europe', items:[
+    {v:'Spanish',l:'🇪🇸 Spanish'},{v:'Italian',l:'🇮🇹 Italian'},
+    {v:'Portuguese',l:'🇵🇹 Portuguese'},{v:'Polish',l:'🇵🇱 Polish'},
+    {v:'Romanian',l:'🇷🇴 Romanian'},{v:'Greek',l:'🇬🇷 Greek'},
+    {v:'Hungarian',l:'🇭🇺 Hungarian'},{v:'Czech',l:'🇨🇿 Czech'},
+    {v:'Slovak',l:'🇸🇰 Slovak'},{v:'Bulgarian',l:'🇧🇬 Bulgarian'},
+    {v:'Croatian',l:'🇭🇷 Croatian'},{v:'Serbian',l:'🇷🇸 Serbian'},
+    {v:'Ukrainian',l:'🇺🇦 Ukrainian'},{v:'Turkish',l:'🇹🇷 Turkish'},
+    {v:'Luxembourgish',l:'🇱🇺 Luxembourgish'},{v:'Maltese',l:'🇲🇹 Maltese'}
+  ]},
+  { group:'🌐 Tier 2 — Middle East & Asia', items:[
+    {v:'Arabic',l:'🇦🇪 Arabic'},{v:'Hindi',l:'🇮🇳 Hindi'},
+    {v:'Filipino',l:'🇵🇭 Filipino'},{v:'Malay',l:'🇲🇾 Malay'},
+    {v:'Korean',l:'🇰🇷 Korean'},{v:'Portuguese Brazilian',l:'🇧🇷 Portuguese (Brazil)'}
+  ]}
+];
+
+function buildList(listEl, data, hiddenId, displayId, labelId) {
+  listEl.innerHTML = '';
+  data.forEach(group => {
+    const gl = document.createElement('div');
+    gl.className = 'ss-group-label'; gl.textContent = group.group;
+    listEl.appendChild(gl);
+    group.items.forEach(item => {
+      const opt = document.createElement('div');
+      opt.className = 'ss-option';
+      opt.dataset.value = item.v;
+      opt.dataset.label = item.l;
+      opt.textContent = item.l;
+      if (document.getElementById(hiddenId).value === item.v) opt.classList.add('selected');
+      opt.onclick = () => {
+        document.getElementById(hiddenId).value = item.v;
+        document.getElementById(labelId).textContent = item.l;
+        listEl.querySelectorAll('.ss-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        closeSS(displayId.replace('Display',''));
+      };
+      listEl.appendChild(opt);
+    });
+  });
+}
+
+function toggleSS(id) {
+  const display = document.getElementById(id+'Display');
+  const dropdown = document.getElementById(id+'Dropdown');
+  const isOpen = dropdown.classList.contains('open');
+  closeAllSS();
+  if (!isOpen) {
+    display.classList.add('open');
+    dropdown.classList.add('open');
+    dropdown.querySelector('.ss-search-input').focus();
+  }
+}
+
+function closeSS(id) {
+  document.getElementById(id+'Display').classList.remove('open');
+  document.getElementById(id+'Dropdown').classList.remove('open');
+}
+
+function closeAllSS() {
+  ['country','lang'].forEach(id => {
+    const d = document.getElementById(id+'Display');
+    const dd = document.getElementById(id+'Dropdown');
+    if(d) d.classList.remove('open');
+    if(dd) dd.classList.remove('open');
+  });
+}
+
+function filterSS(id, query) {
+  const list = document.getElementById(id+'List');
+  const q = query.toLowerCase();
+  list.querySelectorAll('.ss-option').forEach(opt => {
+    opt.classList.toggle('hidden', !opt.dataset.label.toLowerCase().includes(q));
+  });
+  list.querySelectorAll('.ss-group-label').forEach(gl => {
+    const next = gl.nextElementSibling;
+    let hasVisible = false;
+    let el = gl.nextElementSibling;
+    while(el && !el.classList.contains('ss-group-label')) {
+      if(!el.classList.contains('hidden')) hasVisible = true;
+      el = el.nextElementSibling;
+    }
+    gl.style.display = hasVisible ? '' : 'none';
+  });
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.ss-wrap')) closeAllSS();
+});
+
+// Init
+buildList(document.getElementById('countryList'), COUNTRIES, 'country', 'countryDisplay', 'countryLabel');
+buildList(document.getElementById('langList'), LANGUAGES, 'lang', 'langDisplay', 'langLabel');
+
+let apiVisible = false;
+function toggleApi() {
+  apiVisible = !apiVisible;
+  document.getElementById('apiBox').style.display = apiVisible ? 'block' : 'none';
+  document.getElementById('apiToggleText').textContent = apiVisible ? 'Hide API Key' : 'Set Groq API Key';
+}
+
+async function generate() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const rawKeyword = document.getElementById('keyword').value.trim();
+  const keyword = rawKeyword.replace(/[_\[\](){}|\\^~`<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  const contentType = document.getElementById('contentType').value;
+  const country = document.getElementById('country').value;
+  const niche = document.getElementById('niche').value;
+  const lang = document.getElementById('lang').value;
+  const errEl = document.getElementById('errMsg');
+  errEl.style.display = 'none';
+  if (!apiKey) { errEl.textContent = '⚠️ Please enter your Groq API key first.'; errEl.style.display = 'block'; return; }
+  if (!keyword) { errEl.textContent = '⚠️ Please enter a keyword or title.'; errEl.style.display = 'block'; return; }
+  document.getElementById('genBtn').disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('resultArea').style.display = 'none';
+  const isVideo = contentType === 'video';
+  const nicheNote =
+    niche==='health'?'Health: never claim cure/treatment/guaranteed outcome.':
+    niche==='finance'?'Finance: never mention specific rates, guaranteed approval, instant cash, no credit check.':
+    niche==='legal'?'Legal: never guarantee case outcomes.':
+    niche==='auto'?'Auto: never mention specific prices or financing guarantees.':
+    niche==='insurance'?'Insurance: never promise specific rates or guaranteed coverage.':
+    niche==='jobs'?'Jobs: never promise hiring, salary, or guaranteed employment.':
+    niche==='education'?'Education: never guarantee admission or scholarship approval.':'';
+
+  const prompt = `You are Anolipi Ad Master — strict RSOC/Google policy-compliant Facebook ad copywriter.
+
+Keyword: "${keyword}"
+Country: ${country}
+Content Type: ${isVideo?'Video':'Image'}
+Ad Copy Language: ${lang}
+${nicheNote}
+
+RULES:
+1. image_main_text: ALWAYS English. Extract SHORT core topic (3-5 words). Example: "Construction jobs in Luxembourg 2026" from long French title about Luxembourg construction jobs.
+2. campaign_name: ALWAYS English. Format: "[Short Topic Title Case] – ${lang}${isVideo?' – Video':''}". Example: "Construction Jobs Luxembourg – French"
+3. primary_text_1: 100% ${lang} ONLY. Start with ${lang} equivalent of "Learn about [topic]," + specific details. 1-2 sentences.
+4. primary_text_2: 100% ${lang} ONLY. Start with ${lang} equivalent of "Read about [topic] to understand" + different angle. 1-2 sentences.
+5. headline: 100% ${lang} ONLY. Short ${lang} equivalent of "Learn more about [topic]". Max 8 words.
+6. NEVER use in ad copy: search, find, apply, buy, free, guaranteed, hurry, now, instantly, shocking, discover, explore, get quotes, book, download, install, click, start
+7. Tone: neutral, educational, informational only. Sentence case.
+
+Return ONLY this JSON:
+{"image_main_text":"...","campaign_name":"...","primary_text_1":"...","primary_text_2":"...","headline":"..."}`;
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          { role: 'system', content: `You are a strict ad copywriter. primary_text_1, primary_text_2, headline MUST be 100% in ${lang} — no English mixing. image_main_text and campaign_name are ALWAYS English only.` },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.5, max_tokens: 700
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+    let text = data.choices[0].message.content.trim().replace(/```json|```/g,'').trim();
+    const r = JSON.parse(text);
+    document.getElementById('imgText').textContent = r.image_main_text;
+    document.getElementById('campName').textContent = r.campaign_name;
+    document.getElementById('pt1').textContent = r.primary_text_1;
+    document.getElementById('pt2').textContent = r.primary_text_2;
+    document.getElementById('hl1').textContent = r.headline;
+    document.getElementById('resultArea').style.display = 'block';
+    ['cpImg','cpName','cpPt1','cpPt2','cpHl'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el){el.textContent='Copy';el.classList.remove('copied');}
+    });
+    const ca = document.getElementById('cpAll');
+    if(ca){ca.textContent='📋 Copy All 3';ca.classList.remove('copied');}
+  } catch(e) {
+    errEl.textContent = '❌ Error: ' + e.message;
+    errEl.style.display = 'block';
+  } finally {
+    document.getElementById('genBtn').disabled = false;
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+function cpField(textId, btnId) {
+  const t = document.getElementById(textId).textContent;
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function selectAndCopy(textId, btnId) {
+  const el = document.getElementById(textId);
+  const t = el.textContent;
+  if (!t) return;
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges(); sel.addRange(range);
+  navigator.clipboard.writeText(t).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); sel.removeAllRanges(); }, 2000);
+  });
+}
+
+function copyAllAdCopy() {
+  const pt1 = document.getElementById('pt1').textContent;
+  const pt2 = document.getElementById('pt2').textContent;
+  const hl = document.getElementById('hl1').textContent;
+  if (!pt1) return;
+  navigator.clipboard.writeText(`${pt1}\n\n${pt2}\n\n${hl}`).then(() => {
+    const btn = document.getElementById('cpAll');
+    btn.textContent = '✓ All Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy All 3'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.id==='keyword') generate(); });
+</script>
+</body>
+</html>
